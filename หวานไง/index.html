@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TalentConnect - ระบบจัดหางานและประมวลผลแมตช์ตำแหน่งงานสมบูรณ์แบบ</title>
+  <meta name="description" content="ระบบจัดหางานอัจฉริยะที่เชื่อมโยงผู้หางานและผู้ประกอบการ ค้นหางานด้วย AI matching และระบบติดตามผู้สมัครงานครบวงจร">
+  
+  <!-- Remix Icon CDN for crisp icons -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container navbar-container">
+      <div class="brand-logo" onclick="switchPortal('seeker'); switchTab('all-jobs')">
+        <i class="ri-briefcase-4-fill"></i>
+        <span>TalentConnect</span>
+      </div>
+
+      <div class="nav-controls">
+        <!-- Dual Portal Switcher -->
+        <div class="portal-switcher">
+          <button id="portal-seeker-btn" class="portal-btn active" onclick="switchPortal('seeker')">
+            <i class="ri-user-search-line"></i> ผู้หางาน
+          </button>
+          <button id="portal-employer-btn" class="portal-btn" onclick="switchPortal('employer')">
+            <i class="ri-building-4-line"></i> ผู้ประกอบการ/HR
+          </button>
+        </div>
+
+        <!-- Action Button based on Role -->
+        <button id="nav-action-btn" class="btn btn-outline btn-sm" onclick="openProfileModal()">
+          <i class="ri-user-line"></i> โปรไฟล์ & ทักษะ
+        </button>
+
+        <!-- User Authentication Control -->
+        <div id="nav-user-container">
+          <button id="nav-login-btn" class="btn btn-primary btn-sm" onclick="openAuthModal('login')">
+            <i class="ri-login-box-line"></i> เข้าสู่ระบบ
+          </button>
+        </div>
+
+        <!-- Dark/Light Theme Toggle -->
+        <button class="icon-btn" onclick="toggleTheme()" title="เปลี่ยนธีม">
+          <i class="ri-moon-fill" id="theme-icon"></i>
+        </button>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero-section">
+    <div class="container">
+      <h1 class="hero-title">
+        ค้นพบ <span style="background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">โอกาสงานที่ใช่</span> และคนทำงานที่โดดเด่น
+      </h1>
+      <p class="hero-subtitle">
+        แพลตฟอร์มจัดหางานและบริหารทรัพยากรบุคคลยุคใหม่ ขับเคลื่อนด้วย AI Matcher คำนวณความเหมาะสมจากทักษะจริง พร้อมระบบ ATS ครบวงจร
+      </p>
+
+      <!-- Statistics Banner -->
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ri-briefcase-line"></i></div>
+          <div class="stat-info">
+            <h4 id="stat-total-jobs">120+</h4>
+            <p>ตำแหน่งงานเปิดรับ</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: var(--accent-light); color: var(--accent);"><i class="ri-building-line"></i></div>
+          <div class="stat-info">
+            <h4 id="stat-companies">45+</h4>
+            <p>บริษัทชั้นนำ</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: var(--success-light); color: var(--success);"><i class="ri-user-check-line"></i></div>
+          <div class="stat-info">
+            <h4 id="stat-placements">1,250+</h4>
+            <p>บรรจุงานสำเร็จ</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Live Search Bar -->
+      <div class="search-container">
+        <form class="search-form" onsubmit="event.preventDefault(); triggerSearch();">
+          <div class="input-group">
+            <i class="ri-search-line"></i>
+            <input type="text" id="search-keyword" placeholder="ชื่อตำแหน่งงาน, ทักษะ เช่น React, Graphic Design, Marketing..." oninput="triggerSearch()">
+          </div>
+          <div class="input-group">
+            <i class="ri-map-pin-line"></i>
+            <select id="search-location" onchange="triggerSearch()">
+              <option value="">ทุกสถานที่ ( All Locations )</option>
+              <option value="กรุงเทพมหานคร">กรุงเทพมหานคร</option>
+              <option value="นนทบุรี">นนทบุรี / ปริมณฑล</option>
+              <option value="ชลบุรี">ชลบุรี / อีสเทิร์นซีบอร์ด</option>
+              <option value="เชียงใหม่">เชียงใหม่</option>
+              <option value="Remote">ทำงานที่บ้าน (Remote)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <i class="ri-folder-line"></i>
+            <select id="search-category" onchange="triggerSearch()">
+              <option value="">ทุกหมวดหมู่สายงาน</option>
+              <option value="IT & Tech">เทคโนโลยี & ไอที</option>
+              <option value="Digital Marketing">การตลาดดิจิทัล & PR</option>
+              <option value="Design & Creative">ออกแบบ & กราฟิก</option>
+              <option value="Data & Analytics">ข้อมูล & วิเคราะห์ (Data)</option>
+              <option value="HR & Admin">ทรัพยากรบุคคล & บริหาร</option>
+              <option value="Sales & BD">ฝ่ายขาย & พัฒนาธุรกิจ</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="ri-search-line"></i> ค้นหางาน
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container">
+
+    <!-- Seeker Tabs / Employer Tabs Bar -->
+    <div class="view-tabs" id="view-tabs-container">
+      <!-- Generated via JS according to Active Role (Seeker vs Employer) -->
+    </div>
+
+    <!-- 2 Column Main Layout -->
+    <div class="main-layout">
+      <!-- Left Filter Sidebar -->
+      <aside class="filter-sidebar" id="filter-sidebar">
+        <div class="filter-group">
+          <h4>รูปแบบการทำงาน (Work Mode)</h4>
+          <label class="checkbox-label">
+            <input type="checkbox" value="Full-time" class="filter-work-type" onchange="triggerSearch()"> Full-time (งานประจำ)
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" value="Part-time" class="filter-work-type" onchange="triggerSearch()"> Part-time / ฟรีแลนซ์
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" value="Remote" class="filter-work-type" onchange="triggerSearch()"> Remote (ทำงานจากที่บ้าน 100%)
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" value="Hybrid" class="filter-work-type" onchange="triggerSearch()"> Hybrid (สลับเข้าออฟฟิศ)
+          </label>
+        </div>
+
+        <div class="filter-group">
+          <h4>ระดับประสบการณ์ (Experience)</h4>
+          <label class="checkbox-label">
+            <input type="checkbox" value="Junior" class="filter-exp" onchange="triggerSearch()"> เด็กจบใหม่ / Junior (0-2 ปี)
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" value="Mid-Level" class="filter-exp" onchange="triggerSearch()"> ระดับกลาง Mid-Level (2-5 ปี)
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" value="Senior" class="filter-exp" onchange="triggerSearch()"> Senior / Manager (5+ ปี)
+          </label>
+        </div>
+
+        <div class="filter-group">
+          <h4>เงินเดือนขั้นต่ำ (Min Salary)</h4>
+          <input type="range" id="filter-salary-range" class="salary-slider" min="15000" max="150000" step="5000" value="15000" oninput="updateSalaryLabel(this.value); triggerSearch();">
+          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+            <span>฿15,000</span>
+            <span id="salary-val-display" style="color: var(--primary); font-weight: 600;">฿15,000+</span>
+            <span>฿150,000</span>
+          </div>
+        </div>
+
+        <div class="filter-group" style="margin-bottom: 0;">
+          <button class="btn btn-secondary btn-sm" style="width: 100%;" onclick="resetFilters()">
+            <i class="ri-refresh-line"></i> ล้างการกรองทั้งหมด
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Dynamic Content Area -->
+      <section class="content-area" id="main-content-area">
+        <!-- Dynamic Content rendered by app.js (Job Grid, Applied List, Posted Jobs, ATS Dashboard, Profile Builder) -->
+      </section>
+    </div>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- 1. Job Detail & Application Modal -->
+  <div class="modal-overlay" id="job-detail-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div id="modal-company-logo" class="company-logo">TC</div>
+          <div>
+            <h3 id="modal-job-title">ชื่อตำแหน่งงาน</h3>
+            <p id="modal-company-name" class="company-name">ชื่อบริษัท</p>
+          </div>
+        </div>
+        <button class="close-btn" onclick="closeModal('job-detail-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap;">
+          <span id="modal-salary" class="salary-text" style="font-size: 1.2rem;">฿30,000 - ฿50,000</span>
+          <span id="modal-work-type" class="tag tag-highlight">Full-time</span>
+          <span id="modal-location" class="tag"><i class="ri-map-pin-line"></i> กรุงเทพฯ</span>
+          <span id="modal-ai-match" class="ai-match-badge"><i class="ri-magic-line"></i> AI Match: 95%</span>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.5rem; color: var(--text-main);">รายละเอียดงาน (Job Description)</h4>
+          <p id="modal-description" style="color: var(--text-muted); line-height: 1.7; white-space: pre-line;"></p>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.5rem; color: var(--text-main);">คุณสมบัติผู้สมัคร (Requirements)</h4>
+          <ul id="modal-requirements" style="color: var(--text-muted); padding-left: 1.2rem; line-height: 1.7;"></ul>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.5rem; color: var(--text-main);">ทักษะที่ต้องการ (Required Skills)</h4>
+          <div id="modal-tags" class="job-tags"></div>
+        </div>
+
+        <!-- Fast Application Form Section inside modal -->
+        <div id="application-form-wrapper" style="background: var(--bg-input); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-top: 1.5rem;">
+          <h4 style="font-size: 1rem; margin-bottom: 0.75rem; color: var(--primary);"><i class="ri-send-plane-fill"></i> สมัครงานตำแหน่งนี้</h4>
+          <div class="form-group">
+            <label>ข้อความถึง HR / Cover Letter (เลือกใส่หรือไม่ใส่ก็ได้)</label>
+            <textarea id="apply-cover-letter" class="form-control" placeholder="แนะนำตัวสั้นๆ และประสบการณ์ที่สอดคล้องกับตำแหน่งนี้..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>แนบไฟล์เรซูเม่ (PDF/Word Simulation)</label>
+            <input type="file" id="apply-resume-file" class="form-control">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('job-detail-modal')">ปิดหน้าต่าง</button>
+        <button id="modal-submit-apply-btn" class="btn btn-primary" onclick="submitApplication()">
+          <i class="ri-check-double-line"></i> ยืนยันส่งใบสมัคร
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Post New Job Modal (For Employers) -->
+  <div class="modal-overlay" id="post-job-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="ri-add-circle-line" style="color: var(--primary);"></i> ลงประกาศรับสมัครงานใหม่</h3>
+        <button class="close-btn" onclick="closeModal('post-job-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="post-job-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>ชื่อตำแหน่งงาน *</label>
+              <input type="text" id="post-title" class="form-control" placeholder="เช่น Senior Frontend Developer" required>
+            </div>
+            <div class="form-group">
+              <label>ชื่อองค์กร / บริษัท *</label>
+              <input type="text" id="post-company" class="form-control" placeholder="เช่น TechCorp Thailand" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>หมวดหมู่งาน *</label>
+              <select id="post-category" class="form-control" required>
+                <option value="IT & Tech">เทคโนโลยี & ไอที</option>
+                <option value="Digital Marketing">การตลาดดิจิทัล & PR</option>
+                <option value="Design & Creative">ออกแบบ & กราฟิก</option>
+                <option value="Data & Analytics">ข้อมูล & วิเคราะห์ (Data)</option>
+                <option value="HR & Admin">ทรัพยากรบุคคล & บริหาร</option>
+                <option value="Sales & BD">ฝ่ายขาย & พัฒนาธุรกิจ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>รูปแบบการทำงาน *</label>
+              <select id="post-work-type" class="form-control" required>
+                <option value="Full-time">Full-time (งานประจำ)</option>
+                <option value="Part-time">Part-time / ฟรีแลนซ์</option>
+                <option value="Remote">Remote (ทำงานที่บ้าน 100%)</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>สถานที่ทำงาน *</label>
+              <input type="text" id="post-location" class="form-control" placeholder="เช่น กรุงเทพมหานคร (BTS อโศก)" required>
+            </div>
+            <div class="form-group">
+              <label>ระดับประสบการณ์ *</label>
+              <select id="post-exp" class="form-control" required>
+                <option value="Junior">Junior (0-2 ปี)</option>
+                <option value="Mid-Level">Mid-Level (2-5 ปี)</option>
+                <option value="Senior">Senior / Executive (5+ ปี)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>เงินเดือนเริ่มต้น (บาท) *</label>
+              <input type="number" id="post-salary-min" class="form-control" placeholder="30000" required>
+            </div>
+            <div class="form-group">
+              <label>เงินเดือนสูงสุด (บาท) *</label>
+              <input type="number" id="post-salary-max" class="form-control" placeholder="60000" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>ทักษะคีย์เวิร์ด (คั่นด้วยเครื่องหมายจุลภาค , ) *</label>
+            <input type="text" id="post-tags" class="form-control" placeholder="เช่น React, Node.js, TypeScript, TailwindCSS" required>
+          </div>
+
+          <div class="form-group">
+            <label>รายละเอียดงาน *</label>
+            <textarea id="post-description" class="form-control" placeholder="ระบุหน้าที่ความรับผิดชอบ และบรรยากาศการทำงาน..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>คุณสมบัติผู้สมัคร (คั่นด้วยบรรทัดใหม่) *</label>
+            <textarea id="post-requirements" class="form-control" placeholder="วุฒิการศึกษาปริญญาตรี&#10;มีประสบการณ์ทำงานในตำแหน่งตรงกันอย่างน้อย 2 ปี&#10;ทักษะการสื่อสารดีเยี่ยม" required></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('post-job-modal')">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="submitPostJob()">
+          <i class="ri-send-plane-line"></i> ประกาศงานทันที
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Profile & Skills Builder Modal (For Job Seekers) -->
+  <div class="modal-overlay" id="profile-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="ri-user-settings-line" style="color: var(--primary);"></i> จัดการโปรไฟล์ & ทักษะ AI Matcher</h3>
+        <button class="close-btn" onclick="closeModal('profile-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>ชื่อ-นามสกุล *</label>
+            <input type="text" id="seeker-name" class="form-control" value="สมชาย มั่นใจ">
+          </div>
+          <div class="form-group">
+            <label>ตำแหน่งงานปัจจุบัน/เป้าหมาย *</label>
+            <input type="text" id="seeker-title" class="form-control" value="Full-Stack Developer / UI Specialist">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>อีเมลติดต่อ *</label>
+            <input type="email" id="seeker-email" class="form-control" value="somchai.tech@example.com">
+          </div>
+          <div class="form-group">
+            <label>เบอร์โทรศัพท์ *</label>
+            <input type="text" id="seeker-phone" class="form-control" value="081-234-5678">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>เงินเดือนที่คาดหวัง (บาท/เดือน) *</label>
+          <input type="number" id="seeker-salary" class="form-control" value="45000">
+        </div>
+
+        <div class="form-group">
+          <label>ทักษะความสามารถของคุณ (คั่นด้วยจุลภาค , เพื่อประมวลผล AI Match) *</label>
+          <input type="text" id="seeker-skills" class="form-control" value="React, Node.js, JavaScript, HTML, CSS, Figma, SQL, Data Analysis">
+          <small style="color: var(--text-muted); display: block; margin-top: 4px;">ระบบจะใช้ทักษะเหล่านี้ไปคำนวณ % AI Match กับทุกตำแหน่งงานในระบบ</small>
+        </div>
+
+        <div class="form-group">
+          <label>ประวัติการทำงาน & สรุปตัวเอง (Summary)</label>
+          <textarea id="seeker-bio" class="form-control" placeholder="สรุปประสบการณ์ ผลงานที่ภาคภูมิใจ...">มีประสบการณ์เขียนเว็บแอปพลิเคชัน 3 ปี เชี่ยวชาญการสร้าง Frontend ที่รวดเร็ว และการเชื่อมต่อ REST API</textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('profile-modal')">ปิด</button>
+        <button class="btn btn-primary" onclick="saveSeekerProfile()">
+          <i class="ri-save-line"></i> บันทึกข้อมูลโปรไฟล์
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Applicant Detail Modal (For Employer ATS) -->
+  <div class="modal-overlay" id="applicant-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="app-modal-name">ชื่อผู้สมัคร</h3>
+          <p id="app-modal-job-title" class="company-name" style="color: var(--primary);">ตำแหน่งที่สมัคร</p>
+        </div>
+        <button class="close-btn" onclick="closeModal('applicant-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; background: var(--bg-input); padding: 1rem; border-radius: var(--radius-md);">
+          <div><strong>อีเมล:</strong> <span id="app-modal-email">-</span></div>
+          <div><strong>เบอร์โทร:</strong> <span id="app-modal-phone">-</span></div>
+          <div><strong>วันที่สมัคร:</strong> <span id="app-modal-date">-</span></div>
+          <div><strong>เงินเดือนที่คาดหวัง:</strong> <span id="app-modal-salary" style="color: var(--success); font-weight: 700;">-</span></div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h4 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-main);">ข้อความ Cover Letter:</h4>
+          <p id="app-modal-cover" style="color: var(--text-muted); background: var(--bg-input); padding: 1rem; border-radius: var(--radius-md); font-style: italic;"></p>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h4 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-main);">อัปเดตสถานะผู้สมัคร (ATS):</h4>
+          <select id="app-modal-status-select" class="form-control" style="font-weight: 600;">
+            <option value="Applied">ส่งใบสมัครแล้ว (Applied)</option>
+            <option value="Under Review">กำลังพิจารณา (Under Review)</option>
+            <option value="Interview">นัดหมายสัมภาษณ์ (Interview Scheduled)</option>
+            <option value="Accepted">รับเข้าทำงาน (Accepted / Hired)</option>
+            <option value="Rejected">ปฏิเสธใบสมัคร (Rejected)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('applicant-modal')">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="updateApplicantStatusFromModal()">
+          <i class="ri-check-line"></i> อัปเดตสถานะ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Authentication & Registration Modal -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 id="auth-modal-title"><i class="ri-shield-user-line" style="color: var(--primary);"></i> เข้าสู่ระบบ TalentConnect</h3>
+        <button class="close-btn" onclick="closeModal('auth-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button class="auth-tab-btn active" id="auth-login-tab-btn" onclick="switchAuthTab('login')">
+            <i class="ri-login-box-line"></i> เข้าสู่ระบบ
+          </button>
+          <button class="auth-tab-btn" id="auth-register-tab-btn" onclick="switchAuthTab('register')">
+            <i class="ri-user-add-line"></i> ลงทะเบียนบัญชีใหม่
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="event.preventDefault(); handleLoginSubmit();">
+          <div class="form-group">
+            <label>อีเมล (Email) *</label>
+            <input type="email" id="login-email" class="form-control" placeholder="somchai.tech@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>รหัสผ่าน (Password) *</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            <i class="ri-login-circle-line"></i> เข้าสู่ระบบ
+          </button>
+        </form>
+
+        <!-- Register Form (Hidden by default) -->
+        <form id="register-form" style="display: none;" onsubmit="event.preventDefault(); handleRegisterSubmit();">
+          <div class="form-group">
+            <label>ประเภทบัญชี *</label>
+            <select id="register-role" class="form-control" onchange="toggleRegisterCompanyField(this.value)">
+              <option value="seeker">ผู้หางาน (Job Seeker)</option>
+              <option value="employer">ผู้ประกอบการ / HR (Employer)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ชื่อ-นามสกุล หรือ ชื่อองค์กร *</label>
+            <input type="text" id="register-name" class="form-control" placeholder="เช่น สมชาย มั่นใจ หรือ TechCorp Thailand" required>
+          </div>
+          <div class="form-group">
+            <label>อีเมลติดต่อ *</label>
+            <input type="email" id="register-email" class="form-control" placeholder="name@company.com" required>
+          </div>
+          <div class="form-group">
+            <label>กำหนดรหัสผ่าน *</label>
+            <input type="password" id="register-password" class="form-control" placeholder="อย่างน้อย 6 ตัวอักษร" required minlength="6">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            <i class="ri-user-check-line"></i> ลงทะเบียนบัญชีใช้งาน
+          </button>
+        </form>
+
+        <!-- Quick Demo Accounts -->
+        <div class="quick-login-box">
+          <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
+            <i class="ri-magic-line" style="color: var(--accent);"></i> ทดลองเข้าสู่ระบบด่วน (Demo Quick Login)
+          </div>
+          <div class="quick-login-btns">
+            <button class="btn btn-secondary btn-sm" onclick="quickLogin('seeker')">
+              <i class="ri-user-search-line"></i> ผู้หางาน
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="quickLogin('employer')">
+              <i class="ri-building-line"></i> ผู้ว่าจ้าง / HR
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+
+  <!-- Main JavaScript App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
